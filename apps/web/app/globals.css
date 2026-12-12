@@ -112,8 +112,8 @@ fieldset.plain { border: none; padding: 0; margin: 0; }
 .grid-table td.num a:hover { text-decoration: underline; }
 .zero { color: #c9bfb6; }
 .status { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.78rem; background: #eee; }
-.status.hold, .status.sent, .status.in_transit, .status.logged { background: #fff3e0; color: #8a4b00; }
-.status.passed, .status.received, .status.accepted { background: #e8f5ec; color: var(--ok); }
+.status.hold, .status.sent, .status.in_transit, .status.logged, .status.to_review, .status.queried, .status.open { background: #fff3e0; color: #8a4b00; }
+.status.passed, .status.received, .status.accepted, .status.matched, .status.approved { background: #e8f5ec; color: var(--ok); }
 .status.failed, .status.flagged, .status.cancelled { background: #fdecea; color: var(--error); }
 .print-only { display: none; }
 @media print {
