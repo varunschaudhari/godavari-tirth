@@ -46,7 +46,7 @@ export function SellScreen() {
     }
     setPrinting(true);
     try {
-      await printBytes(store.config.printer.id, printBill(sale, packs, bill, place));
+      await printBytes(store.config.printer, printBill(sale, packs, bill, place, store.config.printer.paper));
       setPrintMsg(t("printed"));
     } catch (e) {
       setPrintMsg(`${t("printFailed")}: ${e instanceof Error ? e.message : String(e)}`);

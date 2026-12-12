@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addOne, cartLines, cartTotal, cartUnits, removeOne, setQty } from "../src/logic/cart";
 import { parseRupees, rupees } from "../src/logic/money";
-import { chunks, Receipt, toBase64, LINE_WIDTH } from "../src/logic/escpos";
+import { chunks, Receipt, toBase64, LINE_WIDTH, PAPER_CHARS } from "../src/logic/escpos";
 import { billNumber, printBill, whatsappBill, whatsappLink } from "../src/logic/bill";
 import { upiLink } from "../src/logic/upi";
 import { applyResults, batchesToSend, type QueuedEvent } from "../src/logic/queue";
@@ -64,6 +64,18 @@ describe("printer bytes", () => {
   });
 });
 
+describe("80 mm paper", () => {
+  it("uses 48 characters a line and cuts the paper", () => {
+    const out = new Receipt(80).rule().row("2 x Kumbh family combo with copper kalash and more", "₹502").cut().build();
+    const text = String.fromCharCode(...out.slice(2));
+    const lines = text.split("\n").filter((l) => l && !l.startsWith("\x1d"));
+    expect(lines[0]).toBe("-".repeat(PAPER_CHARS[80]));
+    expect(lines.every((l) => l.length <= 48)).toBe(true);
+    expect(lines.some((l) => l.length > LINE_WIDTH)).toBe(true);
+    expect([...out.slice(-4)]).toEqual([0x1d, 0x56, 0x42, 0x00]);
+  });
+});
+
 describe("bills", () => {
   const sale = { clientUuid: "1b4e28ba-2fa1-11d2-883f-0016d3cca427", soldAt: "2027-01-14T04:30:00.000Z", paymentType: "upi" as const, total: 35300, lines: [{ packId: "a", qty: 2, unitPrice: 5100 }, { packId: "b", qty: 1, unitPrice: 25100 }] };
   it("numbers bills from the phone id", () => expect(billNumber(sale.clientUuid)).toBe("1B4E28BA"));
@@ -73,6 +85,10 @@ describe("bills", () => {
     expect(text).toContain("Rs.353");
     expect(text).toContain("Paid by UPI");
     expect(text).toContain("10:00");
+    expect(text).not.toContain("\x1dVB");
+    const wide = String.fromCharCode(...printBill(sale, packs, bill, "Amalner counter", 80));
+    expect(wide).toContain("-".repeat(48));
+    expect(wide.endsWith("\x1dVB\x00")).toBe(true);
   });
   it("writes the WhatsApp bill in Marathi", () => {
     const msg = whatsappBill(sale, packs, bill, "अमळनेर");
