@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { can } from "@gt/shared";
-import { materialsOverview } from "@gt/shared/server";
+import { materialsOverview, systemLocations } from "@gt/shared/server";
 import { db } from "@/lib/db";
 import { COMPONENT_KIND_LABELS } from "@/lib/labels";
 import { requireUser } from "@/lib/session";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Packing materials · Godavari Tirth 
 
 export default async function MaterialsPage() {
   const user = await requireUser("materials:read");
-  const rows = await materialsOverview(db());
+  const [rows, sys] = await Promise.all([materialsOverview(db()), systemLocations(db())]);
   const canEdit = can(user.role, "materials:write");
   const low = rows.filter((r) => r.active && r.belowReorder).length;
   return (
@@ -43,7 +44,9 @@ export default async function MaterialsPage() {
                   {COMPONENT_KIND_LABELS[m.kind]}
                   {m.volumeMl ? ` ${m.volumeMl} ml` : ""}
                 </td>
-                <td className={`num ${m.belowReorder && m.active ? "warn" : ""}`}>{m.onHand.toLocaleString("en-IN")}</td>
+                <td className={`num ${m.belowReorder && m.active ? "warn" : ""}`}>
+                  <Link href={`/admin/stock/movements?type=component&item=${m.id}&loc=${sys.unit}`}>{m.onHand.toLocaleString("en-IN")}</Link>
+                </td>
                 <td className="num">{m.usePerWeek ? m.usePerWeek.toLocaleString("en-IN") : "—"}</td>
                 <td className="num">{m.reorderPoint.toLocaleString("en-IN")}</td>
                 {canEdit && (

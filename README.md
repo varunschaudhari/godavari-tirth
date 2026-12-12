@@ -35,6 +35,17 @@ pnpm --filter @gt/shared user:create -- --name "Counter 1" --role counter_staff 
 
 It prints a first password and a 4-digit PIN once. The person must set a new password at first sign-in. After the first owner exists, add everyone else from **Admin → Users and devices**.
 
+## Admin screens so far
+
+| Area | Screens |
+| --- | --- |
+| Catalogue | Packs with their bill of materials and prices (price changes wait for the other owner's approval), packing materials with receive and count corrections |
+| Production | Water collections (accept or flag), batches with the four QC checks and lab report, printable batch labels, packing runs |
+| Stock | Packs by place with days of cover, every movement behind a number, transfers (draft, send, receive with breakage and shortfall, call back), places (add, edit, close, reopen) |
+| Settings | Users and devices, approvals, settings, audit log |
+
+Orders, inbox, shipping, counters and money are still marked "soon" in the menu.
+
 ## Checks
 
 ```bash

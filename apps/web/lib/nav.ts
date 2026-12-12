@@ -33,9 +33,9 @@ export const NAV: NavGroup[] = [
   {
     title: "Stock",
     items: [
-      { href: "/admin/stock", label: "Stock", mr: "साठा", permission: "stock:read", soon: true },
-      { href: "/admin/transfers", label: "Transfers", mr: "हस्तांतरण", permission: "stock:read", soon: true },
-      { href: "/admin/locations", label: "Locations", mr: "ठिकाणे", permission: "stock:read", soon: true },
+      { href: "/admin/stock", label: "Stock", mr: "साठा", permission: "stock:read" },
+      { href: "/admin/transfers", label: "Transfers", mr: "हस्तांतरण", permission: "stock:read" },
+      { href: "/admin/locations", label: "Locations", mr: "ठिकाणे", permission: "stock:read" },
     ],
   },
   { title: "Counters", items: [{ href: "/admin/counters", label: "Live counters", mr: "काउंटर", permission: "counters:read", soon: true }] },

@@ -54,3 +54,30 @@ export const LOCATION_TYPE_LABELS: Record<string, string> = {
 
 export const dateTime = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 export const dateOnly = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
+
+export const TRANSFER_STATUS_LABELS: Record<string, string> = {
+  draft: "Draft",
+  sent: "On the way",
+  in_transit: "On the way",
+  received: "Received",
+  cancelled: "Cancelled",
+};
+
+/** Why stock moved, in words. */
+export const MOVEMENT_REASON_LABELS: Record<string, string> = {
+  received: "Received from supplier",
+  adjust: "Count adjusted",
+  filled: "Filled with water",
+  batch_filled: "Batch filled",
+  qc_passed: "Passed QC",
+  qc_failed: "Failed QC",
+  used_in_packing: "Used in packing",
+  packed: "Packed",
+  transfer_out: "Sent on transfer",
+  transfer_in: "Received on transfer",
+  transfer_damaged: "Broken on transfer",
+  transfer_short: "Missing on transfer",
+  transfer_returned: "Transfer called back",
+  sale: "Sold",
+  write_off: "Written off",
+};
