@@ -1,15 +1,22 @@
 /**
- * ESC/POS commands for 58 mm thermal printers (32 characters a line in the normal font).
+ * ESC/POS commands for 58 mm and 80 mm thermal printers (32 or 48 characters a line in the normal font).
  * Cheap printers only have Latin letters built in, so printed bills use the English pack names;
  * the WhatsApp bill carries the Marathi.
  */
-export const LINE_WIDTH = 32;
+export type Paper = 58 | 80;
+export const PAPER_CHARS: Record<Paper, number> = { 58: 32, 80: 48 };
+export const LINE_WIDTH = PAPER_CHARS[58];
 
 const ESC = 0x1b;
 const GS = 0x1d;
 
 export class Receipt {
   private bytes: number[] = [ESC, 0x40]; // initialise
+  readonly width: number;
+
+  constructor(paper: Paper = 58) {
+    this.width = PAPER_CHARS[paper];
+  }
 
   private ascii(text: string) {
     for (const ch of text.replace(/₹/g, "Rs.")) {
@@ -41,7 +48,7 @@ export class Receipt {
 
   /** Text on the left, amount on the right, wrapping long names. */
   row(left: string, right: string) {
-    const room = LINE_WIDTH - right.replace(/₹/g, "Rs.").length - 1;
+    const room = this.width - right.replace(/₹/g, "Rs.").length - 1;
     const words = left.split(" ");
     const lines: string[] = [];
     let cur = "";
@@ -60,11 +67,17 @@ export class Receipt {
   }
 
   rule() {
-    return this.line("-".repeat(LINE_WIDTH));
+    return this.line("-".repeat(this.width));
   }
 
   feed(lines = 3) {
     this.bytes.push(ESC, 0x64, lines);
+    return this;
+  }
+
+  /** Partial paper cut; printers without a cutter ignore it. Most 80 mm printers have one. */
+  cut() {
+    this.bytes.push(GS, 0x56, 0x42, 0x00);
     return this;
   }
 

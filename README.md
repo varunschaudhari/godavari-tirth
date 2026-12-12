@@ -57,8 +57,9 @@ the network is back; each has an id made on the phone, so nothing is stored twic
 - Screens: sign in, open day (count packs and cash), sell (big pack buttons, cash or UPI QR with the amount, optional
   WhatsApp number), bill (Bluetooth print, WhatsApp), today and sync status, receive stock, close day (expected versus
   counted), log water (crew lead), settings (language, printer, switch staff, sign out).
-- Marathi by default, Hindi and English in Settings. Printed bills are in English, because cheap 58 mm printers have
-  no Marathi letters; the WhatsApp bill is in Marathi.
+- Marathi by default, Hindi and English in Settings. Printed bills are in English, because cheap thermal printers
+  have no Marathi letters; the WhatsApp bill is in Marathi.
+- Printers: 58 mm or 80 mm paper, over classic Bluetooth (paired in Android settings) or Bluetooth Low Energy.
 - One day per counter: if two phones at Amalner open the day, the second joins the first one's day.
 
 ```bash

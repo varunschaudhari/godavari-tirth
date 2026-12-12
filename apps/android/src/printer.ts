@@ -1,16 +1,20 @@
 import { PermissionsAndroid, Platform } from "react-native";
 import { BleManager, type Characteristic, type Device } from "react-native-ble-plx";
-import { chunks, toBase64 } from "./logic/escpos";
+import { BtClassic } from "../modules/bt-classic";
+import { chunks, toBase64, type Paper } from "./logic/escpos";
 
 /**
- * Printing to a 58 mm Bluetooth Low Energy (BLE) thermal printer.
- * Many cheap printers speak BLE as well as classic Bluetooth; this module covers BLE only.
- * If the printer bought for the counter is classic-only, a classic Bluetooth module replaces this file.
+ * Printing to a 58 mm or 80 mm Bluetooth thermal printer, over either kind of Bluetooth:
+ * - classic Bluetooth (serial port), the usual kind for 80 mm counter printers: pair the printer once in
+ *   Android's Bluetooth settings, then pick it from "Paired printers";
+ * - Bluetooth Low Energy (BLE), common on small 58 mm printers: found by searching nearby.
  */
 let manager: BleManager | null = null;
 const ble = () => (manager ??= new BleManager());
 
-export type FoundPrinter = { id: string; name: string };
+export type Transport = "classic" | "ble";
+export type FoundPrinter = { id: string; name: string; transport: Transport };
+export type ChosenPrinter = FoundPrinter & { paper: Paper };
 
 async function askPermissions(): Promise<boolean> {
   if (Platform.OS !== "android") return true;
@@ -22,7 +26,15 @@ async function askPermissions(): Promise<boolean> {
   return wanted.every((p) => res[p] === PermissionsAndroid.RESULTS.GRANTED);
 }
 
-/** Look for nearby printers for a few seconds. Devices without a name are skipped. */
+/** Printers already paired in Android's Bluetooth settings (classic Bluetooth). */
+export async function pairedPrinters(): Promise<FoundPrinter[]> {
+  if (!BtClassic) throw new Error("This build of the app can't use classic Bluetooth. Install the latest build.");
+  if (!(await askPermissions())) throw new Error("Bluetooth permission was not given");
+  const list = await BtClassic.pairedDevices();
+  return list.map((d) => ({ id: d.id, name: d.name, transport: "classic" as const }));
+}
+
+/** Look for nearby BLE printers for a few seconds. Devices without a name are skipped. */
 export async function scanPrinters(onFound: (p: FoundPrinter) => void, ms = 8000): Promise<void> {
   if (!(await askPermissions())) throw new Error("Bluetooth permission was not given");
   const seen = new Set<string>();
@@ -31,7 +43,7 @@ export async function scanPrinters(onFound: (p: FoundPrinter) => void, ms = 8000
     const name = d.name ?? d.localName;
     if (!name || seen.has(d.id)) return;
     seen.add(d.id);
-    onFound({ id: d.id, name });
+    onFound({ id: d.id, name, transport: "ble" });
   });
   await new Promise((r) => setTimeout(r, ms));
   await ble().stopDeviceScan();
@@ -61,9 +73,15 @@ async function writable(deviceId: string): Promise<{ device: Device; ch: Charact
 }
 
 /** Send ESC/POS bytes to the printer chosen in Settings. */
-export async function printBytes(deviceId: string, bytes: Uint8Array): Promise<void> {
+export async function printBytes(printer: { id: string; transport?: Transport }, bytes: Uint8Array): Promise<void> {
   if (!(await askPermissions())) throw new Error("Bluetooth permission was not given");
-  const { ch } = await writable(deviceId);
+  if (printer.transport === "classic") {
+    if (!BtClassic) throw new Error("This build of the app can't use classic Bluetooth. Install the latest build.");
+    // The serial link takes big writes; small pieces still keep slow printers from dropping bytes.
+    for (const part of chunks(bytes, 1024)) await BtClassic.write(printer.id, toBase64(part));
+    return;
+  }
+  const { ch } = await writable(printer.id);
   for (const part of chunks(bytes, ch.isWritableWithoutResponse ? 100 : 180)) {
     const b64 = toBase64(part);
     if (ch.isWritableWithoutResponse) {

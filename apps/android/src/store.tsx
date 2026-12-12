@@ -9,12 +9,12 @@ import * as db from "./db";
 import { applyResults, batchesToSend } from "./logic/queue";
 import { daySummary, expectedStock } from "./logic/day";
 import type { Lang } from "./logic/i18n";
-import type { FoundPrinter } from "./printer";
+import type { ChosenPrinter } from "./printer";
 
 export const APP_VERSION = "0.1.0";
 const SYNC_EVERY_MS = 30_000;
 
-type Config = { baseUrl: string; deviceId: string | null; lang: Lang; printer: FoundPrinter | null };
+type Config = { baseUrl: string; deviceId: string | null; lang: Lang; printer: ChosenPrinter | null };
 type Cached = Omit<BootstrapResponse, "serverTime" | "user">;
 export type DaySession = { clientUuid: string; openedAt: string; openingCash: number };
 export type Staff = { userId: string; user: DeviceUser };
@@ -25,6 +25,12 @@ const defaultConfig = (): Config => ({
   lang: "mr",
   printer: null,
 });
+
+/** Printers saved by the first version of the app were BLE and 58 mm. */
+function upgradeConfig(c: Config): Config {
+  const p = c.printer as (Partial<ChosenPrinter> & { id: string; name: string }) | null;
+  return p ? { ...c, printer: { ...p, transport: p.transport ?? "ble", paper: p.paper ?? 58 } } : c;
+}
 
 const tokenKey = (userId: string) => `tok_${userId.replace(/[^A-Za-z0-9._-]/g, "")}`;
 type StoredToken = { token: string; expiresAt: string };
@@ -99,7 +105,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const currentId = db.kvGet<string>("current");
     const staffRow = currentId ? db.getStaff(currentId) : null;
     return {
-      config: { ...defaultConfig(), ...(db.kvGet<Partial<Config>>("config") ?? {}) },
+      config: upgradeConfig({ ...defaultConfig(), ...(db.kvGet<Partial<Config>>("config") ?? {}) }),
       staff: staffRow ? { userId: staffRow.userId, user: staffRow.user as DeviceUser } : null,
       cached: db.kvGet<Cached>("boot"),
       session: db.kvGet<DaySession>("session"),

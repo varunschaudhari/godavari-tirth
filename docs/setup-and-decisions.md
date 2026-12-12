@@ -72,8 +72,10 @@ Sign-in rules: passwords of 10+ characters with letters and a number; 5 wrong tr
   settings means cash only.
 - WhatsApp bill: opens WhatsApp on the counter phone with the bill typed in; staff press send. Sending from the
   business number through the WhatsApp Business API comes with the inbox work.
-- Printer: Bluetooth Low Energy (BLE) 58 mm thermal printers. Printers that only speak classic Bluetooth need a
-  different printing module.
+- Printer: 58 mm (32 characters a line) or 80 mm (48 characters a line, paper cut after each bill), chosen per
+  phone in Settings, so per counter. Both kinds of Bluetooth work: classic Bluetooth (pair the printer once in
+  Android's Bluetooth settings, then pick it under "Paired printers"; most 80 mm counter printers) and Bluetooth Low
+  Energy (found by "Search nearby"). Classic Bluetooth uses a small native module in `apps/android/modules/bt-classic`.
 - A staff member's sign-in on a phone lasts 30 days. Offline sign-in checks the PIN saved (hashed) on the phone.
 - Not built yet from the spec's app screens: pre-order at the counter, photo of the count sheet, the supervisor's
   stall round, and the crew lead's video.

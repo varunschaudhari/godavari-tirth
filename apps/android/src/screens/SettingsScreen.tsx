@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { Receipt } from "../logic/escpos";
+import { Receipt, type Paper } from "../logic/escpos";
 import type { Lang } from "../logic/i18n";
-import { printBytes, scanPrinters, type FoundPrinter } from "../printer";
+import { pairedPrinters, printBytes, scanPrinters, type ChosenPrinter, type FoundPrinter } from "../printer";
 import { APP_VERSION, useStore } from "../store";
 import { Banner, Btn, Card, Row, s, Screen, useT } from "../ui";
 
@@ -19,8 +19,20 @@ export function SettingsScreen() {
   const [scanning, setScanning] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
 
+  const paper: Paper = store.config.printer?.paper ?? 80;
+
+  async function listPaired() {
+    setMsg(null);
+    try {
+      const list = await pairedPrinters();
+      setFound((f) => [...list, ...f.filter((p) => p.transport === "ble")]);
+    } catch (e) {
+      setMsg({ tone: "danger", text: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
   async function scan() {
-    setFound([]);
+    setFound((f) => f.filter((p) => p.transport === "classic"));
     setMsg(null);
     setScanning(true);
     try {
@@ -32,11 +44,21 @@ export function SettingsScreen() {
     }
   }
 
-  async function testPrint(p: FoundPrinter) {
+  async function testPrint(p: ChosenPrinter) {
     setMsg(null);
     try {
-      const bytes = new Receipt().align("center").bold(true).line(store.cached?.bill.businessName ?? "Godavari Tirth").bold(false).line("Printer test").line(new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })).feed(3).build();
-      await printBytes(p.id, bytes);
+      const r = new Receipt(p.paper);
+      const bytes = r
+        .align("center").bold(true).line(store.cached?.bill.businessName ?? "Godavari Tirth").bold(false).line(`Printer test, ${p.paper} mm`)
+        .line(new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }))
+        .align("left")
+        .rule()
+        .row("2 x Kumbh Prasad 100 ml", "Rs.38")
+        .rule()
+        .feed(3)
+        .cut()
+        .build();
+      await printBytes(p, bytes);
       setMsg({ tone: "ok", text: t("printed") });
     } catch (e) {
       setMsg({ tone: "danger", text: `${t("printFailed")}: ${e instanceof Error ? e.message : String(e)}` });
@@ -61,18 +83,38 @@ export function SettingsScreen() {
       </Card>
       <Card>
         <Text style={[s.body, s.strong]}>{t("printer")}</Text>
-        <Text style={s.muted}>{store.config.printer?.name ?? t("noPrinter")}</Text>
-        {store.config.printer ? <Btn kind="plain" label={t("print")} onPress={() => testPrint(store.config.printer!)} /> : null}
+        <Text style={s.muted}>
+          {store.config.printer ? `${store.config.printer.name} · ${store.config.printer.transport === "classic" ? "Bluetooth" : "Bluetooth LE"} · ${store.config.printer.paper} mm` : t("noPrinter")}
+        </Text>
+        <Text style={s.label}>{t("paperWidth")}</Text>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {([58, 80] as Paper[]).map((w) => (
+            <View key={w} style={{ flex: 1 }}>
+              <Btn
+                kind={paper === w ? "primary" : "plain"}
+                label={`${w} mm`}
+                onPress={() => store.setConfig({ printer: store.config.printer ? { ...store.config.printer, paper: w } : null })}
+                disabled={!store.config.printer}
+              />
+            </View>
+          ))}
+        </View>
+        {store.config.printer ? <Btn kind="plain" label={t("testPrint")} onPress={() => testPrint(store.config.printer!)} /> : null}
+        <Text style={s.muted}>{t("pairHelp")}</Text>
+        <Btn kind="plain" label={t("pairedPrinters")} onPress={listPaired} />
         <Btn kind="plain" label={scanning ? t("searching") : t("findPrinters")} busy={scanning} onPress={scan} />
         {found.map((p) => (
-          <View key={p.id} style={s.row}>
-            <Text style={s.rowText}>{p.name}</Text>
+          <View key={`${p.transport}:${p.id}`} style={s.row}>
+            <Text style={s.rowText}>
+              {p.name} ({p.transport === "classic" ? "Bluetooth" : "BLE"})
+            </Text>
             <Btn
               kind="plain"
               label={t("choose")}
               onPress={() => {
-                store.setConfig({ printer: p });
-                void testPrint(p);
+                const chosen: ChosenPrinter = { ...p, paper };
+                store.setConfig({ printer: chosen });
+                void testPrint(chosen);
               }}
             />
           </View>
