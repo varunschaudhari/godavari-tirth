@@ -101,3 +101,13 @@ export type Language = (typeof LANGUAGES)[number];
 /** Abroad shop countries in v1 (ISO 3166-1 alpha-2) and their currency. */
 export const ABROAD_COUNTRIES = { US: "USD", GB: "GBP", AE: "AED", CA: "CAD" } as const satisfies Record<string, Currency>;
 export type AbroadCountry = keyof typeof ABROAD_COUNTRIES;
+
+/** QC checks every batch needs before it can pass. */
+export const QC_CHECKS = ["look_smell", "fill_level", "seal_leak", "label"] as const;
+export type QcCheck = (typeof QC_CHECKS)[number];
+export const QC_CHECK_LABELS: Record<QcCheck, string> = {
+  look_smell: "Look and smell",
+  fill_level: "Fill level",
+  seal_leak: "Seal and leak",
+  label: "Label",
+};
