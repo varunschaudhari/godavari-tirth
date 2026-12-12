@@ -8,8 +8,8 @@ coverage/
 *.log
 .DS_Store
 .expo/
-android/
-ios/
+apps/*/android/
+apps/*/ios/
 *.apk
 uploads/
 *.tsbuildinfo

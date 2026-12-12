@@ -167,6 +167,17 @@ async function packStockAt(db: Conn, locationId: string) {
   return out;
 }
 
+/** The counter's day that is open now, if any. */
+async function openSessionAt(db: Conn, locationId: string) {
+  const [s] = await db
+    .select()
+    .from(counterSessions)
+    .where(and(eq(counterSessions.locationId, locationId), isNull(counterSessions.closedAt)))
+    .orderBy(desc(counterSessions.openedAt))
+    .limit(1);
+  return s ?? null;
+}
+
 /** Everything the phone keeps offline: the place's packs with today's counter price, its stock, the open day and incoming transfers. */
 export async function deviceBootstrap(db: Db, ctx: DeviceContext, now = new Date()): Promise<BootstrapResponse> {
   const channel = ctx.location.type === "stall" ? "stall" : "counter";
@@ -223,6 +234,9 @@ async function handleOpen(db: Db, ctx: DeviceContext, raw: unknown): Promise<Syn
   requirePermission(ctx.user, "counter:sell");
   const [existing] = await db.select({ id: counterSessions.id }).from(counterSessions).where(eq(counterSessions.clientUuid, e.clientUuid)).limit(1);
   if (existing) return { clientUuid: e.clientUuid, kind: "open", status: "duplicate" };
+  // One day per counter: a second phone that opened while offline joins the day already open there.
+  const already = await openSessionAt(db, ctx.location.id);
+  if (already) return { clientUuid: e.clientUuid, kind: "open", status: "duplicate", message: "The counter's day was already open; this phone joined it." };
   const stock = await packStockAt(db, ctx.location.id);
   await db.insert(counterSessions).values({
     clientUuid: e.clientUuid,
@@ -257,6 +271,8 @@ async function handleSale(db: Db, ctx: DeviceContext, raw: unknown): Promise<Syn
       const [s] = await tx.select({ id: counterSessions.id }).from(counterSessions).where(eq(counterSessions.clientUuid, e.sessionClientUuid)).limit(1);
       sessionId = s?.id ?? null;
     }
+    // A phone that joined the counter's day offline still has its own day id: count the sale in the open day.
+    sessionId ??= (await openSessionAt(tx, ctx.location.id))?.id ?? null;
     const lines: { packId: string; qty: number; unitPrice: number; batchId: string | null }[] = [];
     const moves: Movement[] = [];
     for (const l of e.lines) {
@@ -310,7 +326,8 @@ async function handleClose(db: Db, ctx: DeviceContext, raw: unknown): Promise<Sy
   const e = closeEvent.parse(raw);
   requirePermission(ctx.user, "counter:sell");
   return withStockLock(db, async (tx) => {
-    const [s] = await tx.select().from(counterSessions).where(eq(counterSessions.clientUuid, e.clientUuid)).limit(1);
+    const [own] = await tx.select().from(counterSessions).where(eq(counterSessions.clientUuid, e.clientUuid)).limit(1);
+    const s = own ?? (await openSessionAt(tx, ctx.location.id));
     if (!s) throw new CounterError("That day was never opened on the server; sync the opening first.");
     if (s.closedAt) return { clientUuid: e.clientUuid, kind: "close", status: "duplicate" as const };
     const stock = await packStockAt(tx, s.locationId);

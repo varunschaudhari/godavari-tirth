@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Godavari Tirth Counter",
+    "slug": "godavari-tirth-counter",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["android"],
+    "android": {
+      "package": "in.godavaritirth.counter",
+      "versionCode": 1,
+      "permissions": ["android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", "android.permission.ACCESS_FINE_LOCATION"]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-status-bar",
+      ["expo-build-properties", { "android": { "minSdkVersion": 29 } }],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "neverForLocation": true,
+          "bluetoothAlwaysPermission": "The app connects to the bill printer over Bluetooth."
+        }
+      ]
+    ],
+    "extra": {
+      "apiBaseUrl": ""
+    }
+  }
+}

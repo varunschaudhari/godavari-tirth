@@ -139,6 +139,27 @@ describe("counter app", () => {
     expect(amn.devices[0]!.model).toBe("Redmi 12");
   });
 
+  it("lets a second phone at the same counter join the day it opened offline", async () => {
+    const pin2 = (await createUser(t.db, SYSTEM_ACTOR, { name: "Counter 2", phone: "9000000031", role: "counter_staff", locationIds: [amalner] })).pin;
+    const b = await deviceLogin(t.db, { phone: "9000000031", pin: pin2, model: "Lava" });
+    if (!b.ok) throw new Error(b.message);
+    const ctxA = await deviceContext(t.db, token, deviceId);
+    const ctxB = await deviceContext(t.db, b.token, b.deviceId);
+    const open = (id: string) => ({ kind: "open" as const, clientUuid: id, openedAt: new Date(Date.now() - 60_000), openingCash: 10000, openingStock: [] });
+    expect((await syncDevice(t.db, ctxA, { queuedCount: 1, events: [open(u(30))] })).results[0]!.status).toBe("ok");
+    const rb = await syncDevice(t.db, ctxB, {
+      queuedCount: 2,
+      events: [open(u(31)), { kind: "sale", clientUuid: u(32), sessionClientUuid: u(31), soldAt: new Date(), lines: [{ packId: kumbh.id, qty: 1, unitPrice: kumbh.price }], paymentType: "cash", total: kumbh.price }],
+    });
+    expect(rb.results.map((r) => r.status)).toEqual(["duplicate", "ok"]);
+    expect((await deviceBootstrap(t.db, ctxB)).openSession!.clientUuid).toBe(u(30));
+    const close = await syncDevice(t.db, ctxB, { queuedCount: 1, events: [{ kind: "close", clientUuid: u(31), closedAt: new Date(), cashCounted: 10000 + kumbh.price, upiTotal: 0, closingStock: [] }] });
+    expect(close.results[0]!.status).toBe("ok");
+    const [s] = await t.db.select().from(counterSessions).where(eq(counterSessions.clientUuid, u(30)));
+    expect(s!.closedAt).not.toBeNull();
+    expect(s!.variance).toBe(0);
+  });
+
   it("stops a phone the owner switches off", async () => {
     await revokeDevice(t.db, owner, deviceId);
     await expect(deviceContext(t.db, token, deviceId)).rejects.toThrow(/sign in again|switched off/);
