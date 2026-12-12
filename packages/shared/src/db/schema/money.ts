@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { baseColumns, money, ts } from "./common";
 import { currencyEnum, partnerTypeEnum } from "./enums";
 
@@ -71,4 +71,9 @@ export const integrationJobs = pgTable("integration_jobs", {
   attempts: integer("attempts").notNull().default(0),
   lastError: text("last_error"),
   runAt: ts("run_at").notNull().defaultNow(),
-});
+  /** What the job needs to run (message text, order id). No secrets. */
+  payloadJson: jsonb("payload_json"),
+  /** For idempotent jobs: one job per (channel, kind, dedupe_key). */
+  dedupeKey: text("dedupe_key"),
+  doneAt: ts("done_at"),
+}, (t) => [uniqueIndex("integration_jobs_dedupe_uq").on(t.channel, t.kind, t.dedupeKey), index("integration_jobs_due_idx").on(t.status, t.runAt)]);

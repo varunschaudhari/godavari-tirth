@@ -142,6 +142,11 @@ export const payments = pgTable(
     currency: currencyEnum("currency").notNull(),
     status: text("status").notNull(),
     providerRef: text("provider_ref"),
+    /** The provider's payment id once paid (the order id is provider_ref). */
+    providerPaymentId: text("provider_payment_id"),
+    /** Payment links (chat and manual orders): the short URL sent to the buyer. */
+    linkUrl: text("link_url"),
+    paidAt: ts("paid_at"),
     rawJson: jsonb("raw_json"),
   },
   (t) => [uniqueIndex("payments_provider_ref_uq").on(t.provider, t.providerRef)],
@@ -196,3 +201,21 @@ export const returns = pgTable("returns", {
   outcome: text("outcome"),
   decidedBy: uuid("decided_by"),
 });
+
+/** One-time codes for buyer checkout and order tracking. Only hashes are stored. */
+export const otpCodes = pgTable(
+  "otp_codes",
+  {
+    ...baseColumns,
+    phone: text("phone").notNull(),
+    purpose: text("purpose").notNull().default("checkout"),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    /** Set when the code is right: the hash of a short-lived token the checkout presents. */
+    tokenHash: text("token_hash"),
+    verifiedAt: ts("verified_at"),
+    usedAt: ts("used_at"),
+  },
+  (t) => [index("otp_codes_phone_idx").on(t.phone, t.createdAt), index("otp_codes_token_idx").on(t.tokenHash)],
+);

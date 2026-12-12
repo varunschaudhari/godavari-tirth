@@ -120,6 +120,18 @@ export const SETTING_DEFINITIONS = {
     label: "Counter bill heading, footer and the UPI id for the counter QR",
     needsSecondOwner: false,
   },
+  india_shipping: {
+    schema: z.object({ flatPaise: z.number().int().min(0), freeFromPaise: z.number().int().min(0) }),
+    default: { flatPaise: 6000, freeFromPaise: 49900 },
+    label: "India shop delivery charge (paise) and the order total from which delivery is free (Assumption: ₹60, free from ₹499)",
+    needsSecondOwner: false,
+  },
+  shop_order_updates_default: {
+    schema: z.object({ whatsapp: z.boolean(), email: z.boolean() }),
+    default: { whatsapp: true, email: false },
+    label: "Which delivery-update boxes start ticked at checkout (the buyer can change them per order)",
+    needsSecondOwner: false,
+  },
   influencer_link_days: {
     schema: z.number().int().min(1).max(365),
     default: 30,

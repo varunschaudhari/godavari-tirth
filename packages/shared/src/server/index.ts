@@ -11,3 +11,6 @@ export * from "./catalogue";
 export * from "./production";
 export * from "./inventory";
 export * from "./counter";
+export * from "./payments";
+export * from "./otp";
+export * from "./orders";
