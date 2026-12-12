@@ -15,6 +15,13 @@
       "when": 1797093046708,
       "tag": "0001_stock_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797094203787,
+      "tag": "0002_location_transit",
+      "breakpoints": true
     }
   ]
 }

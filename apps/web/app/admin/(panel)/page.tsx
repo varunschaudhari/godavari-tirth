@@ -2,24 +2,11 @@ import type { Metadata } from "next";
 import { formatMoney } from "@gt/shared";
 import { homeNumbers } from "@gt/shared/server";
 import { db } from "@/lib/db";
+import { SOURCE_LABELS } from "@/lib/labels";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Home · Godavari Tirth admin" };
 
-const SOURCE_LABELS: Record<string, string> = {
-  website: "Website",
-  counter: "Counters",
-  stall: "Ghat stalls",
-  whatsapp: "WhatsApp",
-  instagram: "Instagram",
-  youtube_influencer: "YouTube and influencers",
-  amazon: "Amazon",
-  flipkart: "Flipkart",
-  meesho: "Meesho",
-  wholesale: "Wholesale",
-  partner: "Partners",
-  corporate: "Corporate",
-};
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
 

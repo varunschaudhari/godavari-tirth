@@ -4,3 +4,7 @@ export * from "./auth";
 export * from "./seed";
 export * from "./migrate";
 export * from "./home";
+export * from "./guard";
+export * from "./stock";
+export * from "./approvals";
+export * from "./catalogue";

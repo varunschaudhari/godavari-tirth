@@ -63,7 +63,7 @@ describe("database seed", () => {
   it("is safe to run twice", async () => {
     await seedBase(t.db);
     expect(await t.db.$count(packs)).toBe(8);
-    expect(await t.db.$count(locations)).toBe(6);
+    expect(await t.db.$count(locations)).toBe(7);
     expect(await t.db.$count(components)).toBeGreaterThan(10);
     expect(await t.db.$count(packPrices)).toBe(12);
   });
