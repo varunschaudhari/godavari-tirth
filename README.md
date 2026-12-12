@@ -42,9 +42,36 @@ It prints a first password and a 4-digit PIN once. The person must set a new pas
 | Catalogue | Packs with their bill of materials and prices (price changes wait for the other owner's approval), packing materials with receive and count corrections |
 | Production | Water collections (accept or flag), batches with the four QC checks and lab report, printable batch labels, packing runs |
 | Stock | Packs by place with days of cover, every movement behind a number, transfers (draft, send, receive with breakage and shortfall, call back), places (add, edit, close, reopen) |
+| Counters | Live counters (today's cash, UPI, bills and packs per counter, staff on shift, each phone's last sync and queue, switch off a lost phone), day closes with expected versus counted cash, UPI and stock, approve or query, bill and UPI settings |
 | Settings | Users and devices, approvals, settings, audit log |
 
-Orders, inbox, shipping, counters and money are still marked "soon" in the menu.
+Orders, inbox, shipping and money are still marked "soon" in the menu.
+
+## Counter app (Android)
+
+`apps/android` is the Expo app for the Amalner counter (and later the ghat stalls and the collection crew lead).
+Staff sign in with phone number and PIN; after the first sign-in on a phone it also works with no network.
+Sales, the day's opening and close, and water logs queue on the phone (SQLite) and go to the server in order when
+the network is back; each has an id made on the phone, so nothing is stored twice.
+
+- Screens: sign in, open day (count packs and cash), sell (big pack buttons, cash or UPI QR with the amount, optional
+  WhatsApp number), bill (Bluetooth print, WhatsApp), today and sync status, receive stock, close day (expected versus
+  counted), log water (crew lead), settings (language, printer, switch staff, sign out).
+- Marathi by default, Hindi and English in Settings. Printed bills are in English, because cheap 58 mm printers have
+  no Marathi letters; the WhatsApp bill is in Marathi.
+- One day per counter: if two phones at Amalner open the day, the second joins the first one's day.
+
+```bash
+cd apps/android
+pnpm test            # cart, bills, printer bytes, UPI link, sync queue
+pnpm typecheck
+EXPO_OFFLINE=1 pnpm bundle:check   # builds the JavaScript bundle, no phone needed
+```
+
+Building the APK needs an Expo account (EAS Build, free tier is enough):
+`npx eas build --profile preview --platform android`, then install the APK on each phone and set the server
+address on the sign-in screen (or `extra.apiBaseUrl` in `app.json` before building). Bluetooth printing only
+works in this build, not in Expo Go.
 
 ## Checks
 

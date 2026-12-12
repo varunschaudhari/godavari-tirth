@@ -60,6 +60,24 @@ Sign-in rules: passwords of 10+ characters with letters and a number; 5 wrong tr
 - A place can't close while it holds stock or has a transfer open.
 - Numbers look like `TR-261212-001`.
 
+### Counter app
+
+- The phone keeps the catalogue, counter prices, its place's stock and the open day, so selling never needs the network.
+- A sale made offline is real even if the server shows too little stock (a transfer not yet received); the shortfall
+  shows at the day close.
+- The day belongs to the counter, not the phone. A second phone that opens the day offline joins the open day when
+  it syncs, and its sales and close count in that day.
+- UPI: the QR is the business UPI id with the bill amount filled in, made on the phone (works offline). Staff tick
+  "UPI received" after seeing the payment; the day's UPI total is checked against the bank at close. Empty UPI id in
+  settings means cash only.
+- WhatsApp bill: opens WhatsApp on the counter phone with the bill typed in; staff press send. Sending from the
+  business number through the WhatsApp Business API comes with the inbox work.
+- Printer: Bluetooth Low Energy (BLE) 58 mm thermal printers. Printers that only speak classic Bluetooth need a
+  different printing module.
+- A staff member's sign-in on a phone lasts 30 days. Offline sign-in checks the PIN saved (hashed) on the phone.
+- Not built yet from the spec's app screens: pre-order at the counter, photo of the count sheet, the supervisor's
+  stall round, and the crew lead's video.
+
 ## Server (VPS) plan
 
 Nothing is deployed yet; this waits for you.
