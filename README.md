@@ -5,8 +5,8 @@ Shops, admin panel and Android counter app for Godavari Tirth, in one repository
 | Folder | What it is |
 | --- | --- |
 | `packages/shared` | Database schema (Drizzle + Postgres), migrations, seed data, roles, settings, sign-in and money helpers. Used by every app. |
-| `apps/web` | Next.js app: the India and abroad shops (coming), the admin panel at `/admin`, and the API. |
-| `apps/android` | Expo counter and stall app (coming in milestone 3). |
+| `apps/web` | Next.js app: the India shop at `/`, the admin panel at `/admin`, and the API. The abroad shop comes later. |
+| `apps/android` | Expo counter and stall app. |
 
 ## Run it on your computer
 
@@ -46,6 +46,29 @@ It prints a first password and a 4-digit PIN once. The person must set a new pas
 | Settings | Users and devices, approvals, settings, audit log |
 
 Orders, inbox, shipping and money are still marked "soon" in the menu.
+
+## India shop
+
+The shop for godavaritirth.in is at `/`: home with the Amrit Snan countdown, all packs with filters, product pages,
+cart, checkout, order tracking, batch lookup, about, corporate quote form and policy pages. Marathi by default, with
+Hindi and English from the header.
+
+- Checkout: mobile number with a one-time code, delivery address in India, optional WhatsApp and email updates, then
+  payment. Prepaid only. Prices always come from the server, never from the browser.
+- Payments sit behind one interface. With Razorpay test keys in `.env` it uses Razorpay Checkout in test mode. With no
+  keys and `PAYMENTS_FAKE_SECRET` set, it uses a fake payment page on our own site, for development.
+- One-time codes: nothing sends them yet (that needs a WhatsApp template or an SMS account). For development set
+  `OTP_SHOW_CODE=1` and the code shows on the checkout page.
+- Policy, about and corporate texts are drafts, marked on the page, until your CA and lawyer approve them.
+- A creator or video link `/r/CODE` remembers the campaign for checkout (the number of days is a setting).
+
+To try a whole order on your computer:
+
+```bash
+PAYMENTS_FAKE_SECRET=dev OTP_SHOW_CODE=1 pnpm dev   # then open http://localhost:3000
+```
+
+Packs show as out of stock until packed stock is at the Nashik unit.
 
 ## Counter app (Android)
 
