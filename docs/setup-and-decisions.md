@@ -1,0 +1,55 @@
+# Setup and decisions
+
+## Open questions: defaults in use
+
+Every default below is a setting (Admin → Settings), so it can change without new code. Changes marked *second owner* wait for the other owner to confirm.
+
+| # | Question | Default now | Setting key |
+| --- | --- | --- | --- |
+| 1 | Online pack size for the ₹19 Kumbh Prasad | Packs of 5 | `kumbh_prasad_online_pack_size` |
+| 2 | Profit split | Mandir 25%, Anand 25%, Ashaparth 50% (to confirm with the CA) | `profit_share` (second owner) |
+| 3 | How Ashish shows in the split | Under Ashaparth's share | `profit_share.ashaparthMembers` |
+| 4 | Amazon fulfilment | Easy Ship (stock stays in Nashik) | `amazon_fulfilment` |
+| 5 | Counter UPI | One static QR per counter | `counter_upi_mode` |
+| 6 | Abroad prices | Fixed price per currency, set by owners | `abroad_pricing` |
+| 7 | Pre-order certificate | A5, Marathi + English, no trust endorsement | `certificate` |
+| 8 | Partner sales entry | Partners report their own sales | `partner_sales_entry` |
+| 9 | CA access | Same read-only view as a shareholder | `ca_access` |
+| 10 | Name cut-off for bath-day pre-orders | 7 days before the bath day | `preorder_name_cutoff_days` |
+
+Payments stay in **test mode** (`payment_mode`) until the firm is registered and Razorpay live keys are added; switching to live needs the second owner.
+
+## Roles
+
+| Role | Signs in on | Can |
+| --- | --- | --- |
+| Owner (Varun, Ashish) | Web | Everything, including users, settings, prices and money |
+| Shareholder (Mandir, Anand) | Web | Read home, orders, stock, counters, reports and their own profit share |
+| Operations manager | Web | Orders, production, stock, shipping, counters |
+| Packer | Web | Packing and shipping |
+| Inbox agent | Web | WhatsApp/Instagram inbox and orders |
+| Counter staff | Android | Sell at their counter, close the day |
+| Stall supervisor | Android | Ghat stall rounds and sales |
+| Crew lead | Android | Log water collections |
+| Partner | Web | Their own consignment stock and dues |
+
+Counter staff, stall supervisors, crew leads and partners only see the locations on their login.
+
+Sign-in rules: passwords of 10+ characters with letters and a number; 5 wrong tries lock the login for 15 minutes; sessions last 7 days; a password reset signs the person out everywhere. Every change to users, prices, stock, settings and money goes in the audit log, without passwords or PINs.
+
+## Money and stock
+
+- Money is stored as whole paise (or cents) with its currency, never as decimals.
+- Times are stored in UTC and shown in India time.
+- Stock is never a stored number. Every movement (packing, transfer, sale, write-off) is a row, and the `stock_levels` view adds them up per item, batch and location.
+- Batch codes look like `GT-261212-A` (India date + letter).
+
+## Server (VPS) plan
+
+Nothing is deployed yet; this waits for you.
+
+1. Ubuntu with Node 22, pnpm, Postgres 16 and nginx.
+2. `pnpm install --frozen-lockfile && pnpm db:migrate && pnpm --filter @gt/web build`.
+3. Run `node apps/web/.next/standalone/apps/web/server.js` under systemd (or pm2) with `DATABASE_URL`, `PORT=3000`, `NODE_ENV=production`.
+4. nginx in front with HTTPS (Let's Encrypt) for the shop and admin domains.
+5. Daily `pg_dump` to a second disk or off-site storage, kept 30 days.
