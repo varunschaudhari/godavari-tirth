@@ -44,6 +44,22 @@ Sign-in rules: passwords of 10+ characters with letters and a number; 5 wrong tr
 - Stock is never a stored number. Every movement (packing, transfer, sale, write-off) is a row, and the `stock_levels` view adds them up per item, batch and location.
 - Batch codes look like `GT-261212-A` (India date + letter).
 
+### Water to pack
+
+1. A crew lead logs a collection; the stock team accepts it or flags a problem.
+2. A batch takes litres from accepted collections. Its empty bottles leave Nashik stock and the filled bottles wait in **QC hold**.
+3. All four checks (look and smell, fill level, seal and leak, label) must pass before the batch can pass. Passed bottles go back to the Nashik unit; failed ones go to **write-off** with a reason.
+4. Amrit Snan water stays in batches of its own bath day and is the only water allowed in the Amrit Snan Day pre-order pack.
+5. A packing run uses the pack's bill of materials: bottles from one batch plus caps, labels, prasad and boxes. The packs keep the batch code.
+
+### Transfers
+
+- A draft moves nothing. Sending takes stock from the sending place oldest batch first and holds it **in transit**.
+- Receiving puts what arrived at the receiving place. Broken and missing units go to write-off, and a note is needed. Staff at the receiving place can receive from the Android app; the stock team can from the admin.
+- A sent transfer can be called back; its stock returns to the sending place. A received transfer can't be undone, so send a new one back.
+- A place can't close while it holds stock or has a transfer open.
+- Numbers look like `TR-261212-001`.
+
 ## Server (VPS) plan
 
 Nothing is deployed yet; this waits for you.
