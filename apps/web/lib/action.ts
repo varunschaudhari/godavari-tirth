@@ -8,7 +8,7 @@ export class FormError extends Error {
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
-const KNOWN = new Set(["FormError", "AuthError", "StockError", "CatalogueError", "ApprovalError", "ProductionError", "TransferError", "CounterError"]);
+const KNOWN = new Set(["FormError", "AuthError", "StockError", "CatalogueError", "ApprovalError", "ProductionError", "TransferError", "CounterError", "OrderError", "PaymentError", "OtpError"]);
 
 /** Turn the errors our own code throws into a message for the form; anything else is a real bug and is rethrown. */
 export function toMessage(e: unknown): string {
