@@ -80,4 +80,14 @@ export const MOVEMENT_REASON_LABELS: Record<string, string> = {
   transfer_returned: "Transfer called back",
   sale: "Sold",
   write_off: "Written off",
+  count_short: "Short at day close",
+  count_over: "Over at day close",
+};
+
+export const DAY_REVIEW_LABELS: Record<string, string> = {
+  open: "Open",
+  matched: "Matched",
+  to_review: "To review",
+  queried: "Queried",
+  approved: "Approved",
 };

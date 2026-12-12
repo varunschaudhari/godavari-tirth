@@ -99,6 +99,27 @@ export const SETTING_DEFINITIONS = {
     label: "Alert when a phone hasn't synced for this many minutes in opening hours",
     needsSecondOwner: false,
   },
+  counter_bill: {
+    schema: z.object({
+      businessName: z.string().min(1).max(60),
+      businessNameMr: z.string().min(1).max(60),
+      /** UPI id of the business bank account for the static QR at counters, e.g. name@bank. Empty hides the QR. */
+      upiId: z.union([z.literal(""), z.string().regex(/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,64}$/, "UPI id looks like name@bank")]),
+      upiPayeeName: z.string().max(60),
+      footerMr: z.string().max(120),
+      footerEn: z.string().max(120),
+    }),
+    default: {
+      businessName: "Godavari Tirth",
+      businessNameMr: "गोदावरी तीर्थ",
+      upiId: "",
+      upiPayeeName: "",
+      footerMr: "श्री गोदावरी मातेचा आशीर्वाद. पुन्हा या!",
+      footerEn: "Thank you. Please visit again.",
+    },
+    label: "Counter bill heading, footer and the UPI id for the counter QR",
+    needsSecondOwner: false,
+  },
   influencer_link_days: {
     schema: z.number().int().min(1).max(365),
     default: 30,
