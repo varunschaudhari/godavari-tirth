@@ -25,8 +25,9 @@ export const NAV: NavGroup[] = [
   {
     title: "Production",
     items: [
-      { href: "/admin/collections", label: "Collections", mr: "जल संकलन", permission: "production:read", soon: true },
-      { href: "/admin/batches", label: "Batches", mr: "बॅच", permission: "production:read", soon: true },
+      { href: "/admin/collections", label: "Collections", mr: "जल संकलन", permission: "production:read" },
+      { href: "/admin/batches", label: "Batches", mr: "बॅच", permission: "production:read" },
+      { href: "/admin/packing", label: "Packing runs", mr: "पॅकिंग", permission: "production:read" },
     ],
   },
   {
