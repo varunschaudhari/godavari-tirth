@@ -80,6 +80,29 @@ Sign-in rules: passwords of 10+ characters with letters and a number; 5 wrong tr
 - Not built yet from the spec's app screens: pre-order at the counter, photo of the count sheet, the supervisor's
   stall round, and the crew lead's video.
 
+### India shop and orders
+
+- Order numbers look like `GTO-261213-001` (date in India time).
+- An order is placed as unpaid, then paid by Razorpay Checkout or a payment link. The payment is matched by the
+  provider's order or link id and its amount; a webhook and the checkout page can both mark it paid, only once.
+  A payment for the wrong amount is not accepted and shows on the order for a person to check.
+- Payment mode (test or live) is a setting. Live needs live keys; test mode needs Razorpay test keys, or the fake
+  provider in development. Orders placed in test mode are marked as test orders.
+- Payment links stay open 3 days.
+- Delivery charge: ₹60, free from ₹499 (Assumption; a setting). Prices include GST.
+- Kumbh Prasad sells online only in packs of the size set in settings.
+- Stock for the shop is the Nashik unit's packed stock minus orders that are paid but not packed yet. Pre-orders
+  don't use stock until their bath day's water is packed.
+- Packing takes packs oldest batch first, and records the batch codes on the order. A pre-order only takes a batch
+  of its own bath day that passed QC.
+- Checkout codes: 6 digits, 10 minutes, at most 3 codes per number in 10 minutes and 5 tries per code. After a code
+  is checked, checkout has 30 minutes to finish, once.
+- Order updates (paid, shipped, out for delivery, delivered) are queued per order only if the buyer ticked
+  WhatsApp or email. They are sent once the WhatsApp Business account and an email sender exist.
+- Corporate quotes need at least 25 boxes (Assumption) and land as quote requests for the team.
+- Translations are simple dictionaries in `apps/web/lib/shop-i18n.ts` (Marathi, Hindi, English); product names
+  come from each pack's Marathi, Hindi and English names.
+
 ## Server (VPS) plan
 
 Nothing is deployed yet; this waits for you.

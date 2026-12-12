@@ -4,7 +4,7 @@ import { z } from "zod";
 import { deviceContext, type DeviceContext } from "@gt/shared/server";
 import { db } from "@/lib/db";
 
-const KNOWN = new Set(["CounterError", "StockError", "TransferError", "ProductionError"]);
+const KNOWN = new Set(["CounterError", "StockError", "TransferError", "ProductionError", "OrderError", "OtpError", "PaymentError"]);
 
 /** Run a phone API handler: checks the phone's sign-in and turns our errors into JSON the app can show. */
 export async function withDevice(req: Request, fn: (ctx: DeviceContext) => Promise<unknown>) {

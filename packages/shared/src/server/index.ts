@@ -14,3 +14,4 @@ export * from "./counter";
 export * from "./payments";
 export * from "./otp";
 export * from "./orders";
+export * from "./shop";

@@ -131,6 +131,8 @@ export async function packBom(db: Db, packId: string) {
       qty: packComponents.qty,
       sku: components.sku,
       nameEn: components.nameEn,
+      nameMr: components.nameMr,
+      nameHi: components.nameHi,
       kind: components.kind,
       volumeMl: components.volumeMl,
     })
