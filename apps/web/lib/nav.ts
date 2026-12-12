@@ -18,8 +18,8 @@ export const NAV: NavGroup[] = [
   {
     title: "Catalogue",
     items: [
-      { href: "/admin/packs", label: "Packs", mr: "संच", permission: "catalogue:read", soon: true },
-      { href: "/admin/materials", label: "Packing materials", mr: "पॅकिंग साहित्य", permission: "materials:read", soon: true },
+      { href: "/admin/packs", label: "Packs", mr: "संच", permission: "catalogue:read" },
+      { href: "/admin/materials", label: "Packing materials", mr: "पॅकिंग साहित्य", permission: "materials:read" },
     ],
   },
   {
@@ -42,6 +42,7 @@ export const NAV: NavGroup[] = [
     title: "Settings",
     items: [
       { href: "/admin/users", label: "Users and devices", mr: "वापरकर्ते", permission: "users:read" },
+      { href: "/admin/approvals", label: "Approvals", mr: "मंजुरी", permission: "approvals:decide" },
       { href: "/admin/settings", label: "Settings", mr: "सेटिंग्ज", permission: "settings:read" },
       { href: "/admin/audit", label: "Audit log", mr: "नोंदी", permission: "audit:read" },
     ],

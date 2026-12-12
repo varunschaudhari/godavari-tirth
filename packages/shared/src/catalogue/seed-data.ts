@@ -231,4 +231,5 @@ export const SEED_LOCATIONS: SeedLocation[] = [
   { code: "PNV-COUNTER", type: "counter", name: "Panchavati counter", nameMr: "पंचवटी काउंटर" },
   { code: "QC-HOLD", type: "qc_hold", name: "QC hold (system)", nameMr: "गुणवत्ता तपासणी" },
   { code: "WRITE-OFF", type: "write_off", name: "Write-off (system)", nameMr: "नुकसान" },
+  { code: "IN-TRANSIT", type: "transit", name: "In transit (system)", nameMr: "वाटेत" },
 ];

@@ -58,7 +58,9 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const LOCATION_TYPES = ["unit", "godown", "counter", "stall", "store", "partner", "qc_hold", "write_off", "buyer"] as const;
+export const LOCATION_TYPES = ["unit", "godown", "counter", "stall", "store", "partner", "qc_hold", "write_off", "buyer", "transit"] as const;
+/** System locations that never appear in stock grids. */
+export const SYSTEM_LOCATION_TYPES: readonly LocationType[] = ["qc_hold", "write_off", "buyer", "transit"];
 export type LocationType = (typeof LOCATION_TYPES)[number];
 
 export const COMPONENT_KINDS = ["bottle", "cap", "label", "seal", "prasad", "box", "pouch", "card", "puja_item", "other"] as const;

@@ -93,3 +93,30 @@ form.inline { display: inline-flex; gap: 0.4rem; align-items: center; }
 .pack-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
 .pack-grid img { width: 100%; height: auto; border-radius: 8px; }
 .pack-grid .price { font-weight: 600; color: var(--maroon); }
+
+/* Catalogue, production and stock screens */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+.crumbs { margin: 0 0 0.25rem; font-size: 0.85rem; }
+fieldset.plain { border: none; padding: 0; margin: 0; }
+.checks { display: flex; flex-direction: column; gap: 0.3rem; justify-content: center; }
+.qty { width: 7rem; text-align: right; }
+.row-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 0.75rem 0; }
+.inline-panel { margin-top: 0.5rem; padding: 0.75rem; background: #fbf8f4; border: 1px solid var(--border); border-radius: 8px; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; text-align: left; }
+.inline-panel.grid-form { display: grid; }
+.actions-cell { text-align: right; min-width: 260px; }
+.warn-bg { background: #fff3e0; color: #8a4b00; }
+.approval-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.approval-list li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+.grid-table td.num a { color: inherit; text-decoration: none; }
+.grid-table td.num a:hover { text-decoration: underline; }
+.zero { color: #c9bfb6; }
+.status { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.78rem; background: #eee; }
+.status.hold, .status.sent, .status.in_transit, .status.logged { background: #fff3e0; color: #8a4b00; }
+.status.passed, .status.received, .status.accepted { background: #e8f5ec; color: var(--ok); }
+.status.failed, .status.flagged, .status.cancelled { background: #fdecea; color: var(--error); }
+@media print {
+  .sidebar, .no-print { display: none !important; }
+  .shell { display: block; }
+  .content { padding: 0; }
+}
